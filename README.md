@@ -1,29 +1,22 @@
-# TOSHIRO CPM Server
+# TOSHIRO CPM Cloudflare Worker
 
-A simple status/configuration API for the TOSHIRO CPM project.
+This project is a Cloudflare Worker (JavaScript), not a Flask/Python server.
 
-## Endpoints
+## Routes
+- `GET /` — service welcome/status
+- `GET /health` — health check
+- `GET /api/toshiro/status` — returns `king_rank_enabled`
 
-- `GET /` — confirms the API is running.
-- `GET /health` — health check.
-- `GET /api/toshiro/status` — reports whether the King Rank feature is enabled.
+## Deploy
+Connect this repository to Cloudflare Workers Builds, or use Wrangler.
 
-Example status response:
+Build command: `npm install`
+Deploy command: `npx wrangler deploy`
+Root directory: `/`
 
-```json
-{
-  "ok": true,
-  "service": "TOSHIRO CPM",
-  "king_rank_enabled": false
-}
-```
+Do not use `pip install -r requirements.txt` for this Worker. The old Flask
+`app.py`, `requirements.txt`, and `render.yaml` are not needed.
 
-## Deploy on Render
-
-1. Create a GitHub repository named `toshiro-cpm-server`.
-2. Upload these files to the repository root.
-3. In Render, choose **New + → Blueprint** and connect the repository.
-4. Deploy the blueprint.
-5. In the Render service environment settings, set `KING_RANK_ENABLED` to `true` only when the feature is implemented and authorized; otherwise leave it `false`.
-
-This starter provides status/configuration only. It does not grant in-game rank, modify game accounts, or collect player passwords. Do not send game-account passwords to this API.
+The status endpoint only reports a configuration flag. It does not grant
+King Rank in a game or implement an account-changing operation. Keep
+`KING_RANK_ENABLED` false until an authorized backend implementation exists.
