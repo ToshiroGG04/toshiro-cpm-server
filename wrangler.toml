@@ -1,6 +1,3 @@
-name = "toshiro-cpm-server"
+name = "toshiro-cpm-serve3"
 main = "src/index.js"
-compatibility_date = "2026-11-30"
-
-[vars]
-KING_RANK_ENABLED = "false"
+compatibility_date = "2026-11-29"
