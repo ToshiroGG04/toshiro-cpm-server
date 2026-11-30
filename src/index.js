@@ -1,30 +1,97 @@
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization"
+};
+
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      ...corsHeaders,
+      "Content-Type": "application/json"
+    }
+  });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const method = request.method;
+
+    if (method === "OPTIONS") {
+      return new Response(null, { headers: corsHeaders });
+    }
 
     if (url.pathname === "/") {
-      return Response.json({
+      return json({
         service: "TOSHIRO CPM",
         ok: true
       });
     }
 
     if (url.pathname === "/health") {
-      return Response.json({ ok: true });
+      return json({ ok: true });
     }
 
-    if (url.pathname === "/api/toshiro/status") {
-      return Response.json({
+    if (url.pathname === "/api/toshiro/status" && method === "GET") {
+      const value = await env.TOSHIRO_KV.get("king_rank_enabled");
+
+      return json({
         ok: true,
         service: "TOSHIRO CPM",
-        king_rank_enabled:
-          env.KING_RANK_ENABLED === "true"
+        king_rank_enabled: value === "true"
       });
     }
 
-    return Response.json(
-      { ok: false, error: "Not Found" },
-      { status: 404 }
-    );
+    if (
+      url.pathname === "/api/toshiro/admin/king-rank" &&
+      method === "POST"
+    ) {
+      const auth = request.headers.get("Authorization");
+      const expected = env.ADMIN_TOKEN;
+
+      if (!expected || auth !== `Bearer ${expected}`) {
+        return json({
+          ok: false,
+          error: "Unauthorized"
+        }, 401);
+      }
+
+      let body;
+
+      try {
+        body = await request.json();
+      } catch {
+        return json({
+          ok: false,
+          error: "Invalid JSON"
+        }, 400);
+      }
+
+      if (typeof body.enabled !== "boolean") {
+        return json({
+          ok: false,
+          error: "enabled must be true or false"
+        }, 400);
+      }
+
+      await env.TOSHIRO_KV.put(
+        "king_rank_enabled",
+        String(body.enabled)
+      );
+
+      return json({
+        ok: true,
+        service: "TOSHIRO CPM",
+        king_rank_enabled: body.enabled
+      });
+    }
+
+    return json({
+      ok: false,
+      error: "Not Found"
+    }, 404);
   }
 };
