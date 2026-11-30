@@ -1,3 +1,7 @@
 name = "toshiro-cpm-serve3"
 main = "src/index.js"
 compatibility_date = "2026-11-29"
+
+[[kv_namespaces]]
+binding = "TOSHIRO_KV"
+id = "855ca4f500804279b9127d4ac03fbda0"
